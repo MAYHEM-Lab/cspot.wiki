@@ -1,4 +1,4 @@
-![](www.cs.ucsb.edu/~rich/spot.png)
+![](http://www.cs.ucsb.edu/~rich/spot.png)
 # Overview of CSPOT
 
 CSPOT is acronym (slightly reordered) for __Serverless Platform of Things in C__.  It is an empirical coding experiment that amalgamates "Serverless" computing (i.e. Functions as a Service -- FaaS) and distributed computing principles targeting Internet of Things (IoT) applications.
