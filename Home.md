@@ -23,3 +23,13 @@ Each namespace defines a flat space for storing WOOFs and handler code.  Each na
 
 ## WOOFs
 
+A WOOF is an append-only sequence of fix-sized memory objects managed as a circular buffer.  The size of each element in a WOOF as well as the history size (the maximal number of the most recent appends to the WOOF) are specified when the WOOF is created and cannot be changed.  CSPOT does not interpret the content of each memory object.  However it does assign a unique 64-bit sequence number to each object when the object has been successfully added to a WOOF.
+
+Note that the historical capacity of a WOOF is programmer-determined.  When the circular buffer wraps, the oldest data in the WOOF is simply overwritten.  However, the sequence number space for each WOOF does not wrap.  
+
+The current WOOF API consists of the following API calls
+
+* int WooFCreate(char *woof_name, unsigned long element_size, unsigned long history_size)
+* unsigned long WooFPut(char *woof_name, char *handler_name, void *element)
+* WOOF *WooFOpen(char *woof_name)
+* int WooFGet(WOOF *woof, unsigned long sequence_number, 
