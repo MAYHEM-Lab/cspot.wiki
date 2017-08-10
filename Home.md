@@ -40,7 +40,7 @@ The current WOOF API consists of the following API calls
   * #handler_name# is the name of a file in the WOOF's namespace that contains the handler code
   * #element# is an in parameter that points to an object to be appended to the WOOF
   * the call returns the sequence number of the object or a representation of -1 on failure
-* ****WOOF *WooFOpen(char *woof_name)
+* ****WOOF *WooFOpen****(char *woof_name)
   * #woof_name# is the local or fully qualified name of an existing WOOF
   * returns an opaque handle to an in-meory data structure referring to the WOOF or NULL on failure
 * ****int WooFGet****(WOOF *woof, void *element, unsigned long seq_no)
@@ -63,4 +63,16 @@ Additionally, each namespace must contain binary files carrying the handlers tha
 
 Each WOOF handler must have the following function signature as its top-level entry point
 
-    int HandlerName(WOOF *woof, 
+    int HandlerName(WOOF *woof, unsigned long seq_no, void *element)
+
+When the CSPOT runtime system invokes the handler, it will pass an opaque handle for the WOOF, the sequence number of the element that the handler is to handle, and a pointer to the element.  The handler should return a value >= on success and < 0 on failure.  Handlers should not persist state other than by calling ****WooFPut()**** on one or more WOOFs (possibly creating them when needed).
+
+### Asymmetry of ****WooFPut()**** and ****WooFGet()**** semantics
+
+Note that ****WooFPut()**** and ****WooFGet()**** do not mirror each other in terms of their arguments.  Specifically, ****WooFPut()**** takes the name of a WOOF (fully qualified or local) while ****WooFGet()**** requires that the WOOF be opened first to obtain the WOOF handle.  Moreover, ****WooFOpen()**** will only succeed when the name passed as an argument is local to the namespace of the caller.
+
+The reason for this, possibly controversial design decision is that it limits state updates that cross namespace boundaries to append-only transactions.  That is, it is not possible to "get" an element from another namespace directly from another namespace (****WooFOpen()**** does not open a session to a namespace outside the namespace of the caller) -- only ****WooFPut()**** can effect a cross-namespace update and, then, only as an append to an existing WOOF.
+
+As a result, CSPOT in it initial formulation retains several properties with respect to program state update that have yet to be proved useful. The first is that state updates can be tracked throughout an application (even across hosts) using append-only logging.  Secondly, all append-only updates that are conditional on previous updates can only be conditioned on updates within the local namespace.  Thus the "scope" of the conditions that determine whether an update occurs or not is limited to a single namespace.  If a programmer wishes to effect a cross-namespace conditional, he or she must explicitly put data into a WOOF located within the namespace where the conditional is to be executed (within the context of some handler).
+
+ 
