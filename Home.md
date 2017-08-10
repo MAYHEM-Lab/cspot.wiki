@@ -32,4 +32,6 @@ The current WOOF API consists of the following API calls
 * int WooFCreate(char *woof_name, unsigned long element_size, unsigned long history_size)
 * unsigned long WooFPut(char *woof_name, char *handler_name, void *element)
 * WOOF *WooFOpen(char *woof_name)
-* int WooFGet(WOOF *woof, unsigned long sequence_number, 
+* int WooFGet(WOOF *woof, void *element, unsigned long seq_no)
+* void WooFFree(WOOF *woof)
+
