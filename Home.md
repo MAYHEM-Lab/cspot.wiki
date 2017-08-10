@@ -29,25 +29,38 @@ Note that the historical capacity of a WOOF is programmer-determined.  When the 
 
 The current WOOF API consists of the following API calls
 
-* int ****WooFCreate(char *woof_name, unsigned long element_size, unsigned long history_size)****
+* ****int WooFCreate****(char *woof_name, unsigned long element_size, unsigned long history_size)
   * creates a WooF with fixed-sized elements and specified history size
+  * #woof_name# is the local or fully qualified name of the WOOF to create
   * #element# size refers to the number of bytes in a memory object
   * #history# size refers to the number of elements (not bytes) in the WOOF history
-  * woof name can be fully qualified or local
   * returns < 0 on failure
-* unsigned long WooFPut(char *woof_name, char *handler_name, void *element)
+* ****unsigned long WooFPut****(char *woof_name, char *handler_name, void *element)
   * #woof_name# is the local or fully qualified name of an existing WOOF
   * #handler_name# is the name of a file in the WOOF's namespace that contains the handler code
   * #element# is an in parameter that points to an object to be appended to the WOOF
   * the call returns the sequence number of the object or a representation of -1 on failure
-* WOOF *WooFOpen(char *woof_name)
+* ****WOOF *WooFOpen(char *woof_name)
   * #woof_name# is the local or fully qualified name of an existing WOOF
   * returns an opaque handle to an in-meory data structure referring to the WOOF or NULL on failure
-* int WooFGet(WOOF *woof, void *element, unsigned long seq_no)
+* ****int WooFGet****(WOOF *woof, void *element, unsigned long seq_no)
   * #woof# is an opaque handler returned from a call to WooFOpen()
   * #element# is an out parameter pointing to memory that will be filled in by the specified memory object
   * #seq_no# is the sequence number of the object to be returned through the #element# pointer
   * returns < 0 if the call fails to successfully return the object
-* void WooFFree(WOOF *woof)
+* ****void WooFFree****(WOOF *woof)
   * releases the in-memory data structure created by a call to WooFOpen()
 
+This API definition has several features that, ultimately, may need to change.
+
+### WOOF Names
+
+WOOF names are either interpreted locally, with respect to the namespace of the handler that is referring to them or fully qualified as a URI beginning with the string "woof://".  A name must be unique within each namespace.  If the prefix of the name string is "woof://" the remainder of the string is interpreted by the current implementation as an absolute path to the WOOF on the host where it is located.  If not, it is interpreted relative to the namespace path for the referring handler.
+
+Additionally, each namespace must contain binary files carrying the handlers that can be executed on WOOFs within the namespace.  The handler names and the WOOF names must not conflict.
+
+### WOOF Handlers
+
+Each WOOF handler must have the following function signature as its top-level entry point
+
+    int HandlerName(WOOF *woof, 
