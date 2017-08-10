@@ -1,6 +1,6 @@
 # Overview of CSPOT
 
-CSPOT is an acronym for C-language Serverless Platform of Things.  It is am empirical coding experiment that amalgamates "Serverless" computing (i.e. Functions as a Service -- FaaS) and distributed computing principles targeting Internet of Things (IoT) applications.
+CSPOT is acronym (slightly reordered) for __Serverless Platform of Things in C__.  It is am empirical coding experiment that amalgamates "Serverless" computing (i.e. Functions as a Service -- FaaS) and distributed computing principles targeting Internet of Things (IoT) applications.
 
 The goal of CSPOT is to explore the interplay between application programming abstractions, runtime systems and operating systems in a tiered cloud setting.  The design presupposes that IoT sensors and actuators will communicate with computing elements at the "edge" of the network (e.g. edge clouds that can implement public cloud services near where data is gathered and actuation occurs).  Edge computing, in turn, may need to employ resources at a regional level (e.g. a private cloud) or more globally (e.g. in a public cloud).  
 
@@ -27,7 +27,7 @@ A WOOF is an append-only sequence of fix-sized memory objects managed as a circu
 
 Note that the historical capacity of a WOOF is programmer-determined.  When the circular buffer wraps, the oldest data in the WOOF is simply overwritten.  However, the sequence number space for each WOOF does not wrap.  
 
-The current WOOF API consists of the following API calls
+The current WOOF C-language API consists of the following API calls
 
 * ****int WooFCreate****(char *woof_name, unsigned long element_size, unsigned long history_size)
   * creates a WooF with fixed-sized elements and specified history size
@@ -35,20 +35,20 @@ The current WOOF API consists of the following API calls
   * #element# size refers to the number of bytes in a memory object
   * #history# size refers to the number of elements (not bytes) in the WOOF history
   * returns < 0 on failure
-* ****unsigned long WooFPut****(char *woof_name, char *handler_name, void *element)
+* unsigned long ****WooFPut****(char *woof_name, char *handler_name, void *element)
   * #woof_name# is the local or fully qualified name of an existing WOOF
   * #handler_name# is the name of a file in the WOOF's namespace that contains the handler code
   * #element# is an in parameter that points to an object to be appended to the WOOF
   * the call returns the sequence number of the object or a representation of -1 on failure
-* ****WOOF *WooFOpen****(char *woof_name)
+* WOOF * ****WooFOpen****(char *woof_name)
   * #woof_name# is the local or fully qualified name of an existing WOOF
   * returns an opaque handle to an in-meory data structure referring to the WOOF or NULL on failure
-* ****int WooFGet****(WOOF *woof, void *element, unsigned long seq_no)
+* int ****WooFGet****(WOOF *woof, void *element, unsigned long seq_no)
   * #woof# is an opaque handler returned from a call to WooFOpen()
   * #element# is an out parameter pointing to memory that will be filled in by the specified memory object
   * #seq_no# is the sequence number of the object to be returned through the #element# pointer
   * returns < 0 if the call fails to successfully return the object
-* ****void WooFFree****(WOOF *woof)
+* void ****WooFFree****(WOOF *woof)
   * releases the in-memory data structure created by a call to WooFOpen()
 
 This API definition has several features that, ultimately, may need to change.
