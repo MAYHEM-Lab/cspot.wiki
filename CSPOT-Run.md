@@ -1,6 +1,7 @@
+![](www.cs.ucsb.edu/~rich/spot.png)
 # Overview of CSPOT
 
-CSPOT is acronym (slightly reordered) for __Serverless Platform of Things in C__.  It is am empirical coding experiment that amalgamates "Serverless" computing (i.e. Functions as a Service -- FaaS) and distributed computing principles targeting Internet of Things (IoT) applications.
+CSPOT is acronym (slightly reordered) for __Serverless Platform of Things in C__.  It is an empirical coding experiment that amalgamates "Serverless" computing (i.e. Functions as a Service -- FaaS) and distributed computing principles targeting Internet of Things (IoT) applications.
 
 The goal of CSPOT is to explore the interplay between application programming abstractions, runtime systems and operating systems in a tiered cloud setting.  The design presupposes that IoT sensors and actuators will communicate with computing elements at the "edge" of the network (e.g. edge clouds that can implement public cloud services near where data is gathered and actuation occurs).  Edge computing, in turn, may need to employ resources at a regional level (e.g. a private cloud) or more globally (e.g. in a public cloud).  
 
