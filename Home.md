@@ -10,9 +10,16 @@ The initial implementation and its test applications use C as the programming la
 
 # Current CSPOT Abstractions
 
-The current implementation supports four three primary programming abstractions:
+The current implementation supports three primary programming abstractions:
 * Wide-are Objects of Functions (WOOFs) -- Append-only storage objects capable of persisting data
 * Handlers -- Functions that may be triggered by the platform when data is appended to a WOOF
 * Namespaces -- Collections of WOOFs that share a common name prefix
 
+The intention is to begin with a minimal set of abstractions and API semantics and to expand as needed.  Performance optimization, in particular, may drive modification and or expansion of the API semantics.
+
+## Namespaces
+
+Each namespace defines a flat space for storing WOOFs and handler code.  Each namespace is located on some host within the system.  While yet to be implemented, the intention is to implement access control between namespaces.  Initially, each namespace corresponds to a top level directory on a Linux host that contains related state (WOOFs and handler code).
+
+## WOOFs
 
