@@ -30,8 +30,19 @@ Note that the historical capacity of a WOOF is programmer-determined.  When the 
 The current WOOF API consists of the following API calls
 
 * int WooFCreate(char *woof_name, unsigned long element_size, unsigned long history_size)
+  * creates a WooF with fixed-sized elements and specified history size
+  * #element# size refers to the number of bytes in a memory object
+  * #history# size refers to the number of elements (not bytes) in the WOOF history
+  * woof name can be fully qualified or local
+  * returns < 0 on failure
 * unsigned long WooFPut(char *woof_name, char *handler_name, void *element)
+  * #woof_name# is the local or fully qualified name of an existing WOOF
+  * #handler_name# is the name of a file in the WOOF's namespace that contains the handler code
+  * #element# is an in parameter that points to an object to be appended to the WOOF
+  * the call returns the sequence number of the object or a representation of -1 on failure
 * WOOF *WooFOpen(char *woof_name)
+  * #woof_name# is the local or fully qualified name of an existing WOOF
+  * returns an opaque handle to an in-meory data structure referring to the WOOF or NULL on failure
 * int WooFGet(WOOF *woof, void *element, unsigned long seq_no)
+  * 
 * void WooFFree(WOOF *woof)
-
