@@ -78,5 +78,15 @@ As a result, CSPOT in it initial formulation retains several properties with res
 
 The asymmetry of ****WooFPut()**** and ****WooFGet()**** makes some coding patterns, such as "remote procedure call" (RPC) cumbersome or, at least, less familiar.  An application wishing to implement RPC, in effect, constructs a "future" by passing the name of a return WOOF for the remote handler to use as a put target for a return value.  Handlers should not block.  Thus, the return call triggered handler constitutes a continuation of the RPC.
 
+# CSPOT Runtime
 
+# Example Applications
+
+### Build Model
+
+## Ping-pong
+
+## Runs Test
+
+# On-going and Future Work
  
