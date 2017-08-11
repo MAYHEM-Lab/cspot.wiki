@@ -12,7 +12,7 @@ The initial implementation and its test applications use C as the programming la
 # Current CSPOT Abstractions
 
 The current implementation supports three primary programming abstractions:
-* Wide-are Objects of Functions (WOOFs) -- Append-only storage objects capable of persisting data
+* Wide-are Objects of Functions (WOOFs) -- Append-only storage objects capable of persisting data in fixed-sized elements
 * Handlers -- Functions that may be triggered by the platform when data is appended to a WOOF
 * Namespaces -- Collections of WOOFs that share a common name prefix
 
@@ -24,7 +24,7 @@ Each namespace defines a flat space for storing WOOFs and handler code.  Each na
 
 ## WOOFs
 
-A WOOF is an append-only sequence of fix-sized memory objects managed as a circular buffer.  The size of each element in a WOOF as well as the history size (the maximal number of the most recent appends to the WOOF) are specified when the WOOF is created and cannot be changed.  CSPOT does not interpret the content of each memory object.  However it does assign a unique 64-bit sequence number to each object when the object has been successfully added to a WOOF.
+A WOOF is an append-only sequence of fix-sized memory regions (called elements) managed as a circular buffer.  The size of each element in a WOOF as well as the history size (the maximal number of the most recent appends to the WOOF) are specified when the WOOF is created and cannot be changed.  CSPOT does not interpret the content of each memory element.  However it does assign a unique 64-bit sequence number to each element when the element has been successfully added to a WOOF.
 
 Note that the historical capacity of a WOOF is programmer-determined.  When the circular buffer wraps, the oldest data in the WOOF is simply overwritten.  However, the sequence number space for each WOOF does not wrap.  
 
@@ -33,22 +33,22 @@ The current WOOF C-language API consists of the following API calls
 * ****int WooFCreate****(char *woof_name, unsigned long element_size, unsigned long history_size)
   * creates a WooF with fixed-sized elements and specified history size
   * #woof_name# is the local or fully qualified name of the WOOF to create
-  * #element# size refers to the number of bytes in a memory object
+  * #element# size refers to the number of bytes in a memory region
   * #history# size refers to the number of elements (not bytes) in the WOOF history
   * returns < 0 on failure
 * unsigned long ****WooFPut****(char *woof_name, char *handler_name, void *element)
   * #woof_name# is the local or fully qualified name of an existing WOOF
-  * #handler_name# is the name of a file in the WOOF's namespace that contains the handler code
-  * #element# is an in parameter that points to an object to be appended to the WOOF
-  * the call returns the sequence number of the object or a representation of -1 on failure
+  * #handler_name# is the name of a file in the WOOF's namespace that contains the handler code or NULL.  When #handler_name# is NULL, no handler will be triggered after the append of the element.
+  * #element# is an in parameter that points to an memory region to be appended to the WOOF
+  * the call returns the sequence number of the element or a representation of -1 on failure
 * WOOF * ****WooFOpen****(char *woof_name)
   * #woof_name# is the local or fully qualified name of an existing WOOF
   * returns an opaque handle to an in-meory data structure referring to the WOOF or NULL on failure
 * int ****WooFGet****(WOOF *woof, void *element, unsigned long seq_no)
   * #woof# is an opaque handler returned from a call to WooFOpen()
-  * #element# is an out parameter pointing to memory that will be filled in by the specified memory object
-  * #seq_no# is the sequence number of the object to be returned through the #element# pointer
-  * returns < 0 if the call fails to successfully return the object
+  * #element# is an out parameter pointing to memory that will be filled in by the specified WOOF element
+  * #seq_no# is the sequence number of the element to be returned through the #element# pointer
+  * returns < 0 if the call fails to successfully return the element
 * void ****WooFFree****(WOOF *woof)
   * releases the in-memory data structure created by a call to WooFOpen()
 * void ****WooFInit()****
@@ -105,7 +105,7 @@ The decision to use CZMQ is motivated by the ability (eventually) to incorporate
 
 # Example Applications
 
-A CSPOT application consists of an initial Linux process that starts the application by issuing one or more calls to ****WooFPut()****, a set of WOOFs that the application will access, and a set of handlers that the runtime triggers optimally when data is appended to a WOOF.
+A CSPOT application consists of an initial Linux process that starts the application by issuing one or more calls to ****WooFPut()****, a set of WOOFs that the application will access, and a set of handlers that the runtime triggers optionally when data is appended to a WOOF.
 
 ### Build Model
 
