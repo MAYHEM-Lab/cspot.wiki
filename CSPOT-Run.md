@@ -251,7 +251,7 @@ To run "Hello world", first start the namespace platform for the application's n
     export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib
     ./woofc-namespace-platform
 
-Once the platform is running, it will spawn a Docker container.  Unfortunately, SIGINT seems to be caught so the only way to terminate the platform (at present) is to use SIGSTOP (ctrl-Z) and then kill %1.  The container must then be killed separately using "docker ps" and "docker kill".  This needs to be fixed.
+Once the platform is running, it will spawn a Docker container.  Unfortunately, SIGINT seems to be caught so the only way to terminate the platform (at present) is to use SIGSTOP (ctrl-Z) and then "kill -9 %1".  The container must then be killed separately using "docker ps" and "docker kill".  This needs to be fixed.
 
 Once the platform is running, run the application
 
