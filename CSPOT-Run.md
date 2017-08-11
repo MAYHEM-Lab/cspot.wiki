@@ -83,11 +83,14 @@ The asymmetry of ****WooFPut()**** and ****WooFGet()**** makes some coding patte
 
 # CSPOT Runtime
 
-Each WOOF is implemented as a memory-mapped file within a namespace.  Handlers run within a Docker container associated with the namespace that contained them.  Thus, the CSPOT platform creates one or more containers per name space (the current implemented creates only one) and maps all WOOF referred to in an API call into the address space of the handler making the call.  Thus, it is necessary to start a platform component for each namespace.  Currently each namespace platform must be started manually using the command 
+Each WOOF is implemented as a memory-mapped file within a namespace.  Handlers run within a Docker container associated with the namespace that contained them.  Thus, the CSPOT platform creates one or more containers per name space (the current implemented creates only one) and maps all WOOF referred to in an API call into the address space of the handler making the call.  Thus, it is necessary to start a platform component for each namespace.  Currently each namespace platform must be started manually using the commands 
 
+    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib
     woofc-namespace-platform -N path-to-namespace
 
 The namespace platform must be executing before any puts to a namespace activate.  That is, the platform is intended to function as a long running daemon that services the namespace for all applications that access WOOFs contained within it.
+
+The current CSPOT implementation uses CentOS 7 and CZMQ (see below).  The default installation location for CZMQ is /usr/local/lib which is not in the default LD_LIBRARY_PATH for the Docker CentOS 7 container.  Thus, LD_LIBRARY_PATH must be set before the platform is executed.
 
 The namespace platform creates an internal append-only log for the namespace that the runtime uses to trigger handlers.  The containers that the platform starts open the log and monitor its tail to determine when a handler needs to fire.  When an application calls ****WooFPut()**** and specifies a handler name, the API code appends a TRIGGER record to the log and wakes any containers that are monitoring the log tail.  One of the containers accepts the TRIGGER, and executes the handler it specifies by forking a pthread() that then uses the Linux system() call to execute the handler.
 
@@ -105,9 +108,17 @@ The decision to use CZMQ is motivated by the ability (eventually) to incorporate
 
 # Example Applications
 
-A CSPOT application consists of an initial Linux process that starts the application by issuing one or more calls to ****WooFPut()****, a set of WOOFs that the application will access, and a set of handlers that the runtime triggers optionally when data is appended to a WOOF.
+A CSPOT application consists of an initial Linux process that starts the application by issuing one or more calls to ****WooFPut()****, a set of WOOFs that the application will access, and a set of handlers that the runtime triggers optionally when data is appended to a WOOF.  Each handler must be wrapped by the code contained in woofc-shepherd.c so that the API can find the internal runtime system log and also map the WOOFs referred to in any API calls.  The initial process must make a call to ****WooFInit()**** after setting one or more environment variables appropriately before it attempts to issue a ****WooFPut()**** call.  All of the namespace platforms must be running for the WOOFs that are mentioned in the application or the application will not execute. 
 
 ### Build Model
+
+The CSPOT runtime causes the namespace containers to mount the namespace top-level directory from the host as a Docker volume.  Each namespace container assumes that the handler binary is compiled for the baseline distribution used by the container (currently CentOS 7) and is present in the top-level namespace directory before it is invoked.  
+
+The example applications contained in this repo build using make and copy the binaries into the namespace.  This methodology works when the Linux distribution that is used to build CSPOT is matches the baseline used in the containers (CentOS 7, at present).  However, if the distribution that builds CSPOT is different than the container distribution, the in-container binaries should be built in a container, separately, so that the dynamically loaded libraries are compatible.
+
+## Hellow World
+
+The "Hellow world" application consists of a single handler.
 
 ## Ping-pong
 
