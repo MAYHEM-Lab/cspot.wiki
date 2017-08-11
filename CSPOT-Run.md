@@ -116,7 +116,7 @@ The CSPOT runtime causes the namespace containers to mount the namespace top-lev
 
 The example applications contained in this repo build using make and copy the binaries into the namespace.  This methodology works when the Linux distribution that is used to build CSPOT is matches the baseline used in the containers (CentOS 7, at present).  However, if the distribution that builds CSPOT is different than the container distribution, the in-container binaries should be built in a container, separately, so that the dynamically loaded libraries are compatible.
 
-## Hello World
+## Hello World (cspot/apps/hello-world)
 
 The "Hello world" application consists of a single handler which prints to the string "Hello world" and then prints a string that the initial process has appended to the WOOF.
 
@@ -261,9 +261,34 @@ Once the platform is running, run the application
 
 Because the handler prints to stdout, the output of the handler will be sent to the controlling tty of the shell that is running the platform.  
 
-## Ping-pong
+## Ping-pong (cspot/apps/ping-pong)
 
-## Runs Test
+The ping-pong application uses a start program ("ping-pong-start") and two separate handlers ("ping" and "pong") to alternatively increment a shared counter carried in the WOOF.  The makefile in cspot/apps/ping-pong creates a cspot subdirectory to use as a namespace.  Thus, once the platform is running, 
+
+    cd spot/apps/ping-pong/cspot
+    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib
+    ./ping-pong-start -s 10 -f pp-woof
+
+will start the application.  The "-s" parameter specifies the maximum value of the counter.  When the counter's value reaches this value, the application will stop.  Thus, in this example, the counter will count to 10 before the application stops executing.    Both handlers send output to standard out which will appear on the controlling tty of the shell that launched the platform.
+
+The ping-pong application can also be run with two separate namespaces.  The name of the WOOF specified to the "-f" parameter will be created in each namespace.  Note that the makefile that is in the repo does not create two namespaces automatically.  To use this application in multiple namespaces, create each and copy the binaries from the "cspot" subdirectory created by the name file into each namespace.  The start program, "ping-pong-start" takes a "-N" and "-n" argument which must be used to specify the path, on the host, to each namespace.
+
+
+## Runs Test (cspot/apps/runs-test)
+
+The Runs test application is intended to simulate an IoT processing pipeline.  A producing handler ("RHandler in the application) generates a stream of pseudo-random numbers.  The next stage of the pipeline ("SHandler") processes the stream in batches of "sample size" (specified as the "-s" parameter) and compute the Runs test statistic for each sample.  It then puts each statistic in a WOOF for the final stage of the pipeline ("KHandler") which runs a KS-test for the set of statistics against a z-transformed, empirically generated Normal distribution of the same size.  The number of such samples it considers is specified by the "-c" parameter to the start program.  
+
+The apps/runs-test subdirectory contains several versions of this program
+
+* c-runstest.c: sequential C implementation
+* c-runstat.c: C implementation using pthreads and shared memory in an event-driven style
+* cspot-runstat: CSPOT implementation of c-runstat running in a single namespace
+* cspot-runstat-fast: CSPOT implementation that does not run "RHandler" in a container
+* cspot-runstat-multi-ns: CSPOT implementation of c-runstat that runs handlers in separate namespaces
+
+The makefile in this subdirectory creates both single and multi-namespace versions for comparative purposes.
 
 # On-going and Future Work
+
+There is a lot left to do.
  
