@@ -118,7 +118,35 @@ The example applications contained in this repo build using make and copy the bi
 
 ## Hello World
 
-The "Hello world" application consists of a single handler.
+The "Hello world" application consists of a single handler which prints to the string "Hello world" and then prints a string that the initial process has appended to the WOOF.
+
+    #include <stdlib.h>
+    #include <unistd.h>
+    #include <stdio.h>
+    #include "woofc.h"
+    #include "hw.h"
+    
+    int hw(WOOF *wf, unsigned long seq_no, void *ptr)
+    {
+        HW_EL *el = (HW_EL *)ptr;
+        fprintf(stdout,"hello world\n");
+        fprintf(stdout,"from woof %s at %lu with string: %s\n",
+                        wf->shared->filename, seq_no, el->string);
+        fflush(stdout);
+        return(1);
+
+    }
+
+The header file woofc.h defines a C structure that the application uses as the type of each element in the WOOF.
+
+    #ifndef HW_H
+    #define HW_H
+    struct obj_stc
+    {
+        char string[255];
+    };
+    typedef struct obj_stc HW_EL;
+    #endif
 
 ## Ping-pong
 
