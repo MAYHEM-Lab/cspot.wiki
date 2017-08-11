@@ -116,9 +116,9 @@ The CSPOT runtime causes the namespace containers to mount the namespace top-lev
 
 The example applications contained in this repo build using make and copy the binaries into the namespace.  This methodology works when the Linux distribution that is used to build CSPOT is matches the baseline used in the containers (CentOS 7, at present).  However, if the distribution that builds CSPOT is different than the container distribution, the in-container binaries should be built in a container, separately, so that the dynamically loaded libraries are compatible.
 
-## Hellow World
+## Hello World
 
-The "Hellow world" application consists of a single handler.
+The "Hello world" application consists of a single handler.
 
 ## Ping-pong
 
