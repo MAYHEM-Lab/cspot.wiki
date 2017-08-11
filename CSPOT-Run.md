@@ -76,9 +76,21 @@ The reason for this, possibly controversial design decision is that it limits st
 
 As a result, CSPOT in it initial formulation retains several properties with respect to program state update that have yet to be proved useful. The first is that state updates can be tracked throughout an application (even across hosts) using append-only logging.  Secondly, all append-only updates that are conditional on previous updates can only be conditioned on updates within the local namespace.  Thus the "scope" of the conditions that determine whether an update occurs are limited to a single namespace.  If a programmer wishes to effect a cross-namespace conditional, he or she must explicitly put data into a WOOF located within the namespace where the conditional is to be executed (within the context of some handler).
 
-The asymmetry of ****WooFPut()**** and ****WooFGet()**** makes some coding patterns, such as "remote procedure call" (RPC) cumbersome or, at least, less familiar.  An application wishing to implement RPC, in effect, constructs a "future" by passing the name of a return WOOF for the remote handler to use as a put target for a return value.  Handlers should not block.  Thus, the return call triggered handler constitutes a continuation of the RPC.
+The asymmetry of ****WooFPut()**** and ****WooFGet()**** makes some coding patterns, such as "remote procedure call" (RPC) cumbersome or, at least, less familiar.  An application wishing to implement RPC, in effect, constructs a "future" by passing the name of a return WOOF for the remote handler to use as a put target for a return value.  Handlers should not block.  Thus, the handler triggered buy the put to the return WOOF constitutes a continuation of the RPC.
 
 # CSPOT Runtime
+
+Each WOOF is implemented as a memory-mapped file within a namespace.  Handlers run within a Docker container associated with the namespace that contained them.  Thus, the CSPOT platform creates one or more containers per name space (the current implemented creates only one) and maps all WOOF referred to in an API call into the address space of the handler making the call.  Thus, it is necessary to start a platform component for each namespace.  Currently each namespace platform must be started manually using the command 
+
+    woofc-namespace-platform -N path-to-namespace
+
+The namespace platform creates an internal append-only log for the namespace that the runtime uses to trigger handlers.  The containers that the platform starts open the log and monitor its tail to determine when a handler needs to fire.  When an application calls ****WooFPut()**** and specifies a handler name, the API code appends a TRIGGER record to the log and wakes any containers that are monitoring the log tail.  One of the containers accepts the TRIGGER, and executes the handler it specifies by forking a pthread() that then uses the Linux system() call to execute the handler.
+
+Because the handler is actually executing in a separate process within a namespace container, the process must execute bootstrap code to map the WOOF and pass the sequence number to the handler.  As a result, the handler code must be wrapped in a C main() routine that is part of CSPOT.  This main() routine is contained in the file woofc-shepherd.c.  See the section on the ****Build Model**** for details on how to compile a handler.
+
+
+
+Additionally, it is possible to issue a ****WooFPut()**** from outside of a namespace so that a sensor or monitor can introduce new measurements without the need to connect a device interface to a container.   
 
 # Example Applications
 
