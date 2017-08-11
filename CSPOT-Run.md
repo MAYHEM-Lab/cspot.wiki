@@ -87,7 +87,13 @@ Each WOOF is implemented as a memory-mapped file within a namespace.  Handlers r
 
     woofc-namespace-platform -N path-to-namespace
 
+The namespace platform must be executing before any puts to a namespace activate.  That is, the platform is intended to function as a long running daemon that services the namespace for all applications that access WOOFs contained within it.
+
 The namespace platform creates an internal append-only log for the namespace that the runtime uses to trigger handlers.  The containers that the platform starts open the log and monitor its tail to determine when a handler needs to fire.  When an application calls ****WooFPut()**** and specifies a handler name, the API code appends a TRIGGER record to the log and wakes any containers that are monitoring the log tail.  One of the containers accepts the TRIGGER, and executes the handler it specifies by forking a pthread() that then uses the Linux system() call to execute the handler.
+
+When the platform spawns a Docker container for a namespace, it passes the process that the container will first execute the parameters it needs via environment variables, and it specifies the namespace directory as a Docker volume.  
+
+Each container is also run with the "-i" option.  As a result, if a handler writes to standard out or standard error, the resulting output will appear on the tty associated with the shell that launched the platform.  That is, the platform aggregates the standard out and standard error file descriptors from all handlers executing in the namespace it is managing.
 
 Because the handler is actually executing in a separate process within a namespace container, the process must execute bootstrap code to map the WOOF and pass the sequence number to the handler.  As a result, the handler code must be wrapped in a C main() routine that is part of CSPOT.  This main() routine is contained in the file woofc-shepherd.c.  See the section on the ****Build Model**** for details on how to compile a handler.
 
@@ -95,12 +101,11 @@ Additionally, it is possible to issue a ****WooFPut()**** from outside of a name
 
 Cross-namespace puts use a network message sent to the namespace platform which acts as a proxy for the handler or external sensor calling ****WooFPut()****.  The current CSPOT implementation uses the CZMQ API to ZeroMQ to implement this messaging.  Each incoming put request is assigned to a separate pthread() in the namespace container main process that proxies the request.  It does so my calling ****WooFPut()**** within the local name space and returning the resulting sequence number via another network message sent back to the originating call.  
 
-The decision to use CZMQ is motivated by the ability (eventually) to incorporate the CURVE certificate-based authentication mechanism.  All other communication within the system is via the local file system and Docker volumes and environment variables set by the CSPOT runtime system.      
-
-
-
+The decision to use CZMQ is motivated by the ability (eventually) to incorporate the CURVE certificate-based authentication mechanism.  All other communication within the system is via the local file system, Docker volumes, and environment variables set by the CSPOT runtime system.      
 
 # Example Applications
+
+A CSPOT application consists of an initial Linux process that starts the application by issuing one or more calls to ****WooFPut()****, a set of WOOFs that the application will access, and a set of handlers that the runtime triggers optimally when data is appended to a WOOF.
 
 ### Build Model
 
