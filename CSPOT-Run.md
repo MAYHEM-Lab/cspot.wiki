@@ -51,6 +51,9 @@ The current WOOF C-language API consists of the following API calls
   * returns < 0 if the call fails to successfully return the object
 * void ****WooFFree****(WOOF *woof)
   * releases the in-memory data structure created by a call to WooFOpen()
+* void ****WooFInit()****
+  * allows a Linux process external to CSPOT to make called to ****WooFPut()****
+  * reads its parameters from environment variables that the calling process must set
 
 This API definition has several features that, ultimately, may need to change.
 
@@ -88,13 +91,14 @@ The namespace platform creates an internal append-only log for the namespace tha
 
 Because the handler is actually executing in a separate process within a namespace container, the process must execute bootstrap code to map the WOOF and pass the sequence number to the handler.  As a result, the handler code must be wrapped in a C main() routine that is part of CSPOT.  This main() routine is contained in the file woofc-shepherd.c.  See the section on the ****Build Model**** for details on how to compile a handler.
 
+Additionally, it is possible to issue a ****WooFPut()**** from outside of a namespace so that a sensor or monitor can introduce new measurements without the need to connect a device interface to a container.   
+
 Cross-namespace puts use a network message sent to the namespace platform which acts as a proxy for the handler or external sensor calling ****WooFPut()****.  The current CSPOT implementation uses the CZMQ API to ZeroMQ to implement this messaging.  Each incoming put request is assigned to a separate pthread() in the namespace container main process that proxies the request.  It does so my calling ****WooFPut()**** within the local name space and returning the resulting sequence number via another network message sent back to the originating call.  
 
 The decision to use CZMQ is motivated by the ability (eventually) to incorporate the CURVE certificate-based authentication mechanism.  All other communication within the system is via the local file system and Docker volumes and environment variables set by the CSPOT runtime system.      
 
 
 
-Additionally, it is possible to issue a ****WooFPut()**** from outside of a namespace so that a sensor or monitor can introduce new measurements without the need to connect a device interface to a container.   
 
 # Example Applications
 
