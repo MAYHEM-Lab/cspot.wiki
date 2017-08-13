@@ -251,7 +251,7 @@ To run "Hello world", first start the namespace platform for the application's n
     export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib
     ./woofc-namespace-platform
 
-Once the platform is running, it will spawn a Docker container.  Unfortunately, SIGINT seems to be caught so the only way to terminate the platform (at present) is to use SIGSTOP (ctrl-Z) and then "kill -9 %1".  The container must then be killed separately using "docker ps" and "docker kill".  This needs to be fixed.
+Once the platform is running, it will spawn a Docker container.  Unfortunately, the interaction between pthreads, the Linux system command, and docker isn't completely bug free in CentOS 7.  Currently, woofc-namespace-platform can be terminated with a <ctrl-C> when running in the foreground, but <ctrl-C> must be typed twice (the second causes SIGINT to be caught).  Alternatively, killing the process ID with "kill -TERM" will also trigger a clean up of the docker container.  Any other form of termination may leave the container running which holds the port associated with the namespace. 
 
 Once the platform is running, run the application
 
