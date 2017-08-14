@@ -45,7 +45,7 @@ The current WOOF C-language API consists of the following API calls
   * #woof_name# is the local or fully qualified name of an existing WOOF
   * returns an opaque handle to an in-meory data structure referring to the WOOF or NULL on failure
 * int ****WooFRead****(WOOF *woof, void *element, unsigned long seq_no)
-  * #woof# is an opaque handler returned from a call to WooFOpen()
+  * #woof# is an opaque handle returned from a call to WooFOpen()
   * #element# is an out parameter pointing to memory that will be filled in by the specified WOOF element
   * #seq_no# is the sequence number of the element to be returned through the #element# pointer
   * returns < 0 if the call fails to successfully return the element
