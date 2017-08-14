@@ -346,7 +346,11 @@ I/O creates another related question that the project must investigate.  In part
 * void ****WooFFree****(WOOF *woof)
   * releases the in-memory data structure created by a call to WooFOpen()
 
+There are two possibilities for the API, long-term.  The first is that ****WooFPut()**** and ****WooFGet()**** are symmetric meaning that they can both be called from within a handler or outside of a namespace.  From an API design perspective, this option is attractive but it promotes the use of WOOFs as random access memories from a read perspective.  The second option is that ****WooFGet()**** which turns out to be necessary in some forms -- see below) is restricted to be executed only _outside_ of a handler.  
 
+The current CSPOT implementation does not restrict ****WooFGet()**** -- it is symmetric with respect to ****WooFPut()****.  However, the applications will not use it to implement cross-namespace random access memory in an attempt to determine if it should be restricted.
+
+****WooFGet()**** turns out to be necessary in order to get application state out of the application.  That is, without ****WooFGet()**** the final output of an application must reside inside a namespace (as a file -- not a WOOF).  To get access to this state, then, the application user must have read access to the Linux directory which implements the namespace on the machine where the output is stored.   Thus, it is necessary to implement an API primitive to extract application state from the various namespaces it uses (which is ****WooFGet()**** in the current API).  As mentioned above, there is a question regarding whether ****WooFGet()**** should be a _full-fledged_ CSPOT API call (symmetric with respect to ****WooFPut()****) or not.
 
 
 
