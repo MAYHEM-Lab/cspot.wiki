@@ -352,6 +352,20 @@ The current CSPOT implementation does not restrict ****WooFGet()**** -- it is sy
 
 ****WooFGet()**** turns out to be necessary in order to get application state out of the application.  That is, without ****WooFGet()**** the final output of an application must reside inside a namespace (as a file -- not a WOOF).  To get access to this state, then, the application user must have read access to the Linux directory which implements the namespace on the machine where the output is stored.   Thus, it is necessary to implement an API primitive to extract application state from the various namespaces it uses (which is ****WooFGet()**** in the current API).  As mentioned above, there is a question regarding whether ****WooFGet()**** should be a _full-fledged_ CSPOT API call (symmetric with respect to ****WooFPut()****) or not.
 
+## To Delete or Not to Delete -- a Question of Access Controls
+
+One glaring omission from the current API is a lack of a way to destroy an existing WOOF.  That's not strictly true in the sense that ****WooFCreate()**** resets an existing WOOF if it already exists, thereby overwriting its original contents.  However, there is currently no way to remove a WOOF permanently from a namespace.
+
+Because WOOFs can grow and shrink (by being "recreated" with different sizes) the argument for a destroy API call is one regarding WOOF name conflicts within a namespace.  That is, one wishes to remove a WOOF from the namespace because the name conflicts with another name.  However, allowing the name to reused by a subsequent call to ****WooFCreate()**** simply delays the conflict resolution until the create.  That is, removing a name really only needs to happen when another create wants to use the name.
+
+This delayed binding of name conflict resolution is possible as long as the access control permissions are not associated with the WOOF name.  If they are, then a ****WooFCreate()**** cannot resolve a name conflict since the caller may not have permission to "take over" the name (and thereby delete the WOOF's contents).  
+
+It is possible to use something similar to user-group-world but then the namespace cannot be flat.  That is, each user would need to be able to carve out a subtree within the namespace.
+
+Another possibility is that namespaces carry access controls, but all WOOFs within a namespace are viewed to be part of the same trust domain.  From the perspective of using messaging as an an authentication mechanism (e.g. CURVE in ZeroMQ), this option makes the most sense, but it then creates the possibility of a proliferation of namespaces.  
+
+The project must resolve this issue when determining the security model.  At present, there are no authentication mechanisms or access controls implemented.
+
 
 
 
