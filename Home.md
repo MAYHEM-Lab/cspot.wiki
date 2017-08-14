@@ -1,7 +1,7 @@
 ![](http://www.cs.ucsb.edu/~rich/spot.png)
 # Overview of CSPOT
 
-CSPOT is acronym (slightly reordered) for __Serverless Platform of Things in C__.  It is an empirical coding experiment that amalgamates "Serverless" computing (i.e. Functions as a Service -- FaaS) and distributed computing principles targeting Internet of Things (IoT) applications.
+CSPOT is acronym (slightly reordered) for _Serverless Platform of Things in C_.  It is an empirical coding experiment that amalgamates "Serverless" computing (i.e. Functions as a Service -- FaaS) and distributed computing principles targeting Internet of Things (IoT) applications.
 
 The goal of CSPOT is to explore the interplay between application programming abstractions, runtime systems and operating systems in a tiered cloud setting.  The design presupposes that IoT sensors and actuators will communicate with computing elements at the "edge" of the network (e.g. edge clouds that can implement public cloud services near where data is gathered and actuation occurs).  Edge computing, in turn, may need to employ resources at a regional level (e.g. a private cloud) or more globally (e.g. in a public cloud).  
 
@@ -44,7 +44,7 @@ The current WOOF C-language API consists of the following API calls
 * WOOF * ****WooFOpen****(char *woof_name)
   * #woof_name# is the local or fully qualified name of an existing WOOF
   * returns an opaque handle to an in-meory data structure referring to the WOOF or NULL on failure
-* int ****WooFGet****(WOOF *woof, void *element, unsigned long seq_no)
+* int ****WooFRead****(WOOF *woof, void *element, unsigned long seq_no)
   * #woof# is an opaque handler returned from a call to WooFOpen()
   * #element# is an out parameter pointing to memory that will be filled in by the specified WOOF element
   * #seq_no# is the sequence number of the element to be returned through the #element# pointer
@@ -71,15 +71,15 @@ Each WOOF handler must have the following function signature as its top-level en
 
 When the CSPOT runtime system invokes the handler, it will pass an opaque handle for the WOOF, the sequence number of the element that the handler is to handle, and a pointer to the element.  The handler should return a value >= on success and < 0 on failure.  Handlers should not persist state other than by calling ****WooFPut()**** on one or more WOOFs (possibly creating them when needed).
 
-### Asymmetry of ****WooFPut()**** and ****WooFGet()**** semantics
+### Asymmetry of ****WooFPut()**** and ****WooFRead()**** semantics
 
-Note that ****WooFPut()**** and ****WooFGet()**** do not mirror each other in terms of their arguments.  Specifically, ****WooFPut()**** takes the name of a WOOF (fully qualified or local) while ****WooFGet()**** requires that the WOOF be opened first to obtain the WOOF handle.  Moreover, ****WooFOpen()**** will only succeed when the name passed as an argument is local to the namespace of the caller.
+Note that ****WooFPut()**** and ****WooFRead()**** do not mirror each other in terms of their arguments.  Specifically, ****WooFPut()**** takes the name of a WOOF (fully qualified or local) while ****WooFRead()**** requires that the WOOF be opened first to obtain the WOOF handle.  Moreover, ****WooFOpen()**** will only succeed when the name passed as an argument is local to the namespace of the caller.
 
-The reason for this, possibly controversial design decision is that it limits state updates that cross namespace boundaries to append-only transactions.  That is, it is not possible to "get" an element from another namespace directly from another namespace (****WooFOpen()**** does not open a session to a namespace outside the namespace of the caller) -- only ****WooFPut()**** can effect a cross-namespace update and, then, only as an append to an existing WOOF.
+The reason for this, possibly controversial design decision is that it limits state updates that cross namespace boundaries to append-only transactions.  That is, it is not possible to "read" an element from another namespace directly from another namespace (****WooFOpen()**** does not open a session to a namespace outside the namespace of the caller) -- only ****WooFPut()**** can effect a cross-namespace update and, then, only as an append to an existing WOOF.
 
 As a result, CSPOT in it initial formulation retains several properties with respect to program state update that have yet to be proved useful. The first is that state updates can be tracked throughout an application (even across hosts) using append-only logging.  Secondly, all append-only updates that are conditional on previous updates can only be conditioned on updates within the local namespace.  Thus the "scope" of the conditions that determine whether an update occurs are limited to a single namespace.  If a programmer wishes to effect a cross-namespace conditional, he or she must explicitly put data into a WOOF located within the namespace where the conditional is to be executed (within the context of some handler).
 
-The asymmetry of ****WooFPut()**** and ****WooFGet()**** makes some coding patterns, such as "remote procedure call" (RPC) cumbersome or, at least, less familiar.  An application wishing to implement RPC, in effect, constructs a "future" by passing the name of a return WOOF for the remote handler to use as a put target for a return value.  Handlers should not block.  Thus, the handler triggered buy the put to the return WOOF constitutes a continuation of the RPC.
+The asymmetry of ****WooFPut()**** and ****WooFRead()**** makes some coding patterns, such as "remote procedure call" (RPC) cumbersome or, at least, less familiar.  An application wishing to implement RPC, in effect, constructs a "future" by passing the name of a return WOOF for the remote handler to use as a put target for a return value.  Handlers should not block.  Thus, the handler triggered buy the put to the return WOOF constitutes a continuation of the RPC.
 
 # CSPOT Runtime
 
@@ -291,4 +291,66 @@ The makefile in this subdirectory creates both single and multi-namespace versio
 # On-going and Future Work
 
 There is a lot left to do.
+
+## On Puts, Gets, Appends, and Reads
+
+The minimalist initial API uses ****WooFPut()**** as the primary API abstraction for moving state between application components.  This emphasis is intended to promote the use of append-only semantics in a FaaS context.  For IoT, doing so will (may) make it possible to program _distributed_ IoT applications in a FaaS style.
+
+However, it introduces an asymmetry between writing and reading program state that may make application programming more difficult.  Specifically, all reads must be namespace local (requiring a ****WooFOpen()**** to obtain in internal WOOF handle).  Logically, no asymmetry is mandated.  Thus it will be important to understand whether building it into the API is useful or confusing.
+
+The API design also influences the performance of the system.  In particular, mapping a WOOF into the memory space of a process running in a container is a performance-expensive operation under the current implementation supported by Linux.  Thus, it is useful, as a programmer-controlled optimization, to allow the mapping to be reused.  Because ****WooFPut()**** takes a WOOF name, it must first map the WOOF, then do the put, and then unmap the WOOF (there are optimization possibilities here, to be sure).   To make make multiple puts to the same WOOF more efficient, the API currently includes ****WooFAppend()**** which takes a handle returned from ****WooFOpen()**** (in the same way ****WooFRead()**** does) to a WOOF in the local namespace.  Indeed, ****WooFPut()**** uses ****WooFAppend()**** internally.  Its implementation looks something like
+
+    unsigned long WooFPut(char *woof_name, char *handler_name, void *element)
+    {
+       if(woof_name is a local WOOF) {
+          woof = WooFOpen(woof_name);
+          seq_no = WooFAppend(woof, handler_name, element);
+          WooFFree(woof);
+       } else {
+          seq_no = send a put request to the put proxy for the WOOF's namespace
+       }
+       return(seq_no);
+     }
+
+## I/O
+
+I/O creates another related question that the project must investigate.  In particular, it is possible for a process outside of a namespace to make a call to ****WooFPut()**** to introduce data but without an analogous ****WooFGet()**** call, there is no way to get data back out of a namespace.  Thus the put/get API that, ultimately, is part of the prototype is richer than the minimalist API:
+
+* unsigned long ****WooFPut****(char *woof_name, char *handler_name, void *element)
+  * #woof_name# is the local or fully qualified name of an existing WOOF
+  * #handler_name# is the name of a file in the WOOF's namespace that contains the handler code or NULL.  When #handler_name# is NULL, no handler will be triggered after the append of the element.
+  * #element# is an in parameter that points to an memory region to be appended to the WOOF
+  * the call returns the sequence number of the element or a representation of -1 on failure
+  * can be called from either wishing a handler or from a process outside of a namespace
+* int ****WooFGet****(char *woof_name, void *element, unsigned long seq_no)
+  * #woof_name# is the local or fully qualified name of an existing WOOF
+  * #element# is an out parameter pointing to memory that will be filled in by the specified WOOF element
+  * #seq_no# is the sequence number of the element to be returned through the #element# pointer
+  * returns < 0 if the call fails to successfully return the element
+  * WOOF can either be in the local namespace or a remote namespace
+* WOOF * ****WooFOpen****(char *woof_name)
+  * #woof_name# is the local or fully qualified name of an existing WOOF
+  * returns an opaque handle to an in-memory data structure referring to the WOOF or NULL on failure
+  * if the WOOF is not in the local namespace, the call fails
+* int WooFAppend(WOOF *woof, char *handler_name, void *element)
+  * #woof# is an opaque handle returned from a call to WooFOpen()
+  * #handler_name# is the name of a file in the WOOF's namespace that contains the handler code or NULL.  When #handler_name# is NULL, no handler will be triggered after the append of the element.
+  * #element# is an in parameter that points to an memory region to be appended to the WOOF
+  * the call returns the sequence number of the element or a representation of -1 on failure
+  * the WOOF must be in the local namespace
+* int ****WooFRead****(WOOF *woof, void *element, unsigned long seq_no)
+  * #woof# is an opaque handle returned from a call to WooFOpen()
+  * #element# is an out parameter pointing to memory that will be filled in by the specified WOOF element
+  * #seq_no# is the sequence number of the element to be returned through the #element# pointer
+  * returns < 0 if the call fails to successfully return the element
+* void ****WooFFree****(WOOF *woof)
+  * releases the in-memory data structure created by a call to WooFOpen()
+
+
+
+
+
+
+
+
  
