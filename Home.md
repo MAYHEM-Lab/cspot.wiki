@@ -281,6 +281,18 @@ To run this version, first run pong-start with a URI specification for both name
 
 Note that pong-start need only be run once if the same WOOF is used for multiple runs.  Once the WOOF is created, ping-start can initiate execution by putting to it.
 
+So, for example, imagine that machine 1 has IP address 10.0.1.4 and machine 2 has IP address 10.0.1.5 and that /tmp/cspot is a valid namespace on both machines (i.e. it contains the ping and pong handlers).
+
+On machine 1, run
+
+    pong-start -N woof://10.0.1.4/tmp/cspot -n woof://10.0.1.5/tmp/cspot -f ping-pong-woof
+
+This command creates the WOOF ping-pong-woof in the namespace (assuming the platform is up and running for that namespace) and then exits.  Then on machine 1, run
+
+    ping-start -N woof://10.0.1.4/tmp/cspot -n woof://10.0.1.5/tmp/cspot -f ping-pong-woof -s 10
+
+(again, assuming the platform is running) and it should initiate a ping-pong between the two.  Running ping-start again, with the same WOOF will recreate the WOOF on machine 1, but use the existing WOOF on machine 2 (which will be evident by the sequence numbers).
+
 
 ## Runs Test (cspot/apps/runs-test)
 
