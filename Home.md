@@ -283,7 +283,7 @@ Note that pong-start need only be run once if the same WOOF is used for multiple
 
 So, for example, imagine that machine 1 has IP address 10.0.1.4 and machine 2 has IP address 10.0.1.5 and that /tmp/cspot is a valid namespace on both machines (i.e. it contains the ping and pong handlers).
 
-On machine 1, run
+On machine 2, run
 
     pong-start -N woof://10.0.1.4/tmp/cspot -n woof://10.0.1.5/tmp/cspot -f ping-pong-woof
 
