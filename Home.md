@@ -273,6 +273,14 @@ will start the application.  The "-s" parameter specifies the maximum value of t
 
 The ping-pong application can also be run with two separate namespaces.  The name of the WOOF specified to the "-f" parameter will be created in each namespace.  Note that the makefile that is in the repo does not create two namespaces automatically.  To use this application in multiple namespaces, create each and copy the binaries from the "cspot" subdirectory created by the name file into each namespace.  The start program, "ping-pong-start" takes a "-N" and "-n" argument which must be used to specify the path, on the host, to each namespace.
 
+Finally, the apps/ping-pong directory also includes a version that can be run in two separate namespaces on two separate machines.  It uses the same handlers as the one that uses ping-pong-start, but initializing the application is different.  
+
+Specifically, when run in two namespaces on the same machine, ping-pong-start creates the WOOF specified with the "-f" argument in both namespaces.  WOOFC does not currently support the ability to create a WOOF in a remote namespace (although it might need to at some point).  Thus, to run ping-pong between two separate machines, the application needs a component that creates the WOOF on the machine that runs ping, and another component that creates the WOOF on the machine that runs pong.  These components are "ping-start" and "pong-start" respectively.  
+
+To run this version, first run pong-start with a URI specification for both namespaces and the name of the WOOF on the target machine (after starting up the woof-namespace-platform for the local namespace).  This function will create the WOOF in the local namespace and exit.  Then run ping-start on the other machine (after the woof-namespace-platform is running), again specifying both namespaces and the WOOF name as well as the maximum counter value.
+
+Note that pong-start need only be run once if the same WOOF is used for multiple runs.  Once the WOOF is created, ping-start can initiate execution by putting to it.
+
 
 ## Runs Test (cspot/apps/runs-test)
 
