@@ -12,7 +12,7 @@ The initial implementation and its test applications use C as the programming la
 # Current CSPOT Abstractions
 
 The current implementation supports three primary programming abstractions:
-* Wide-are Objects of Functions (WOOFs) -- Append-only storage objects capable of persisting data in fixed-sized elements
+* Wide-area Objects of Functions (WOOFs) -- Append-only storage objects capable of persisting data in fixed-sized elements
 * Handlers -- Functions that may be triggered by the platform when data is appended to a WOOF
 * Namespaces -- Collections of WOOFs that share a common name prefix
 
