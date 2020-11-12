@@ -150,31 +150,31 @@ The header file woofc.h defines a C structure that the application uses as the t
 
 Finally, the initial start process takes a WOOF name to use, creates the WOOF (with a history size of 5), types element as an HW_EL, fills in a string, and calls ****WooFPut()**** with "hw" specified as a handler.
 
-#include <stdlib.h>
-#include <unistd.h>
-#include <stdio.h>
-#include <string.h>
+    #include <stdlib.h>
+    #include <unistd.h>
+    #include <stdio.h>
+    #include <string.h>
 
-#include "woofc.h"
-#include "woofc-host.h"
-#include "hw.h"
+    #include "woofc.h"
+    #include "woofc-host.h"
+    #include "hw.h"
 
-#define ARGS "f:N:H:W:"
-char *Usage = "hw -f woof_name\n\
-\t-H namelog-path to host wide namelog\n\
-\t-N namespace\n";
+    #define ARGS "f:N:H:W:"
+    char *Usage = "hw -f woof_name\n\
+    \t-H namelog-path to host wide namelog\n\
+    \t-N namespace\n";
 
-char Fname[4096];
-char Wname[4096];
-char NameSpace[4096];
-char Namelog_dir[4096];
-int UseNameSpace;
+    char Fname[4096];
+    char Wname[4096];
+    char NameSpace[4096];
+    char Namelog_dir[4096];
+    int UseNameSpace;
 
-char putbuf1[1024];
-char putbuf2[1024];
+    char putbuf1[1024];
+    char putbuf2[1024];
 
-int main(int argc, char **argv)
-{
+    int main(int argc, char **argv)
+    {
 	int c;
 	int err;
 	HW_EL el;
@@ -244,7 +244,7 @@ int main(int argc, char **argv)
 
 	pthread_exit(NULL);
 	return(0);
-}
+    }
 
 The code for this application is in the apps/hello-world subdirectory of the CSPOT repo as is a makefile that assumes that CSPOT has already been compiled in the main directory.  The makefile creates a "cspot" subdirectory which is used as the namespace for the application.  It it also copies the binaries, when they are compiled, into this namespace directory.
 
@@ -260,7 +260,7 @@ Once the platform is running, run the application
 
     cd spot/apps/hello-world/cspot
     export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib
-    ./hw-start
+    ./hw-start -W woof://<uri-for-woof-to-use>
 
 Because the handler prints to stdout, the output of the handler will be sent to the controlling tty of the shell that is running the platform.  
 
