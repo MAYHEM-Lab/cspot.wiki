@@ -150,7 +150,7 @@ The header file woofc.h defines a C structure that the application uses as the t
 
 Finally, the initial start process takes a WOOF name to use, creates the WOOF (with a history size of 5), types element as an HW_EL, fills in a string, and calls ****WooFPut()**** with "hw" specified as a handler.
 
- #include <stdlib.h>
+#include <stdlib.h>
 #include <unistd.h>
 #include <stdio.h>
 #include <string.h>
