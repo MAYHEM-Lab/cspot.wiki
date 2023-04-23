@@ -28,6 +28,8 @@ A WOOF is an append-only sequence of fix-sized memory regions (called elements) 
 
 Note that the historical capacity of a WOOF is programmer-determined.  When the circular buffer wraps, the oldest data in the WOOF is simply overwritten.  However, the sequence number space for each WOOF does not wrap.  
 
+## The CSPOT API
+
 The current WOOF C-language API consists of the following API calls
 
 * ****int WooFCreate****(char *woof_name, unsigned long element_size, unsigned long history_size)
@@ -41,21 +43,25 @@ The current WOOF C-language API consists of the following API calls
   * #handler_name# is the name of a file in the WOOF's namespace that contains the handler code or NULL.  When #handler_name# is NULL, no handler will be triggered after the append of the element.
   * #element# is an in parameter that points to an memory region to be appended to the WOOF
   * the call returns the sequence number of the element or a representation of -1 on failure
-* WOOF * ****WooFOpen****(char *woof_name)
+* int ****WooFGet****(char *woof_name, void *element, unsigned long long seq_no)
   * #woof_name# is the local or fully qualified name of an existing WOOF
-  * returns an opaque handle to an in-meory data structure referring to the WOOF or NULL on failure
-* int ****WooFRead****(WOOF *woof, void *element, unsigned long seq_no)
-  * #woof# is an opaque handle returned from a call to WooFOpen()
-  * #element# is an out parameter pointing to memory that will be filled in by the specified WOOF element
-  * #seq_no# is the sequence number of the element to be returned through the #element# pointer
-  * returns < 0 if the call fails to successfully return the element
-* void ****WooFFree****(WOOF *woof)
-  * releases the in-memory data structure created by a call to WooFOpen()
+  * #element# is an in parameter that points to an memory region to be set to the contents of the element from the WOOF (i.e. an out parameter)
+  * #seq_no# is the sequence number, from the WOOF, of the element to be retrieved (sequence number zero is not a valid sequence number and, thus, when specified in a call WooFGet() returns the element having the largest sequence number stored in the WOOF).
 * void ****WooFInit()****
   * allows a Linux process external to CSPOT to make called to ****WooFPut()****
   * reads its parameters from environment variables that the calling process must set
 
-This API definition has several features that, ultimately, may need to change.
+This API definition is, more or less, stable.  There is an internal API for implementing "fast-path" WOOF accesses, but it is not maintained in the current release and is definitely subject to change.
+
+There are several features of the API that, perhaps, require some scrutiny.
+
+First, this is the complete API (a WooFRemove() call will be included in a future release).  A well-formed CSPOT program uses WOOFs as its only data structures and WooFCreate(), WooFPut(), and WooFGet() are the only operations supported for those data structures.
+
+Secondly, only a call to WooFPut() causes a computation to be initiated.  That is, CSPOT requires that program state be appended to a WOOF as a prerequisite to executing a computation. As a result, the elements stored in a program's set of WOOFs represent the full program state in the event of failure and the program can be resumed from that state.  Parsing the program state so that the program can be resumed is not currently automated.
+
+Thirdly, handlers are concurrent and may execute out of order with respect to their invocation.  Synchronization occurs when a sequence number is assigned to an element when it is appended to a WOOF.  That is, a call to WooFPut() will append the element and return a sequence number as a transaction.  Note that there are no primitives for synchronizing handlers beyond this transaction.
+
+Lastly, WooFInit() is included as an optimization that allows CSPOT client applications "join" a namespace.  By default, each WOOF is addressed by a URN and when the API code parses the WOOF name, if the name is fully qualified, the request will generate a network request and response.  As a local optimization, it is possible to address WOOFs by path name, but to do so, the process must initialize the namespace state.  WooFInit() is a primitive that implements this initialization.
 
 ### WOOF Names
 
