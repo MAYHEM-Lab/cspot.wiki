@@ -46,7 +46,7 @@ The current WOOF C-language API consists of the following API calls
 * int ****WooFGet****(char *woof_name, void *element, unsigned long long seq_no)
   * #woof_name# is the local or fully qualified name of an existing WOOF
   * #element# is an in parameter that points to an memory region to be set to the contents of the element from the WOOF (i.e. an out parameter)
-  * #seq_no# is the sequence number, from the WOOF, of the element to be retrieved (sequence number zero is not a valid sequence number and, thus, when specified in a call WooFGet() returns the element having the largest sequence number stored in the WOOF).
+  * #seq_no# is the sequence number, from the WOOF, of the element to be retrieved (sequence number zero is not a valid sequence number and, thus, when specified in a call WooFGet() returns the element having the largest sequence number stored in the WOOF).  If the sequence number is invalid (i.e. out of the range of sequence numbers in the WOOF) and error is returned.
 * void ****WooFInit()****
   * allows a Linux process external to CSPOT to make called to ****WooFPut()****
   * reads its parameters from environment variables that the calling process must set
