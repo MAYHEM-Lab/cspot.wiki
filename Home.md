@@ -77,15 +77,6 @@ Each WOOF handler must have the following function signature as its top-level en
 
 When the CSPOT runtime system invokes the handler, it will pass an opaque handle for the WOOF, the sequence number of the element that the handler is to handle, and a pointer to the element.  The handler should return a value >= on success and < 0 on failure.  Handlers should not persist state other than by calling ****WooFPut()**** on one or more WOOFs (possibly creating them when needed).
 
-### Asymmetry of ****WooFPut()**** and ****WooFRead()**** semantics
-
-Note that ****WooFPut()**** and ****WooFRead()**** do not mirror each other in terms of their arguments.  Specifically, ****WooFPut()**** takes the name of a WOOF (fully qualified or local) while ****WooFRead()**** requires that the WOOF be opened first to obtain the WOOF handle.  Moreover, ****WooFOpen()**** will only succeed when the name passed as an argument is local to the namespace of the caller.
-
-The reason for this, possibly controversial design decision is that it limits state updates that cross namespace boundaries to append-only transactions.  That is, it is not possible to "read" an element from another namespace directly from another namespace (****WooFOpen()**** does not open a session to a namespace outside the namespace of the caller) -- only ****WooFPut()**** can effect a cross-namespace update and, then, only as an append to an existing WOOF.
-
-As a result, CSPOT in it initial formulation retains several properties with respect to program state update that have yet to be proved useful. The first is that state updates can be tracked throughout an application (even across hosts) using append-only logging.  Secondly, all append-only updates that are conditional on previous updates can only be conditioned on updates within the local namespace.  Thus the "scope" of the conditions that determine whether an update occurs are limited to a single namespace.  If a programmer wishes to effect a cross-namespace conditional, he or she must explicitly put data into a WOOF located within the namespace where the conditional is to be executed (within the context of some handler).
-
-The asymmetry of ****WooFPut()**** and ****WooFRead()**** makes some coding patterns, such as "remote procedure call" (RPC) cumbersome or, at least, less familiar.  An application wishing to implement RPC, in effect, constructs a "future" by passing the name of a return WOOF for the remote handler to use as a put target for a return value.  Handlers should not block.  Thus, the handler triggered buy the put to the return WOOF constitutes a continuation of the RPC.
 
 # CSPOT Runtime
 
